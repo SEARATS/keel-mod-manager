@@ -34,7 +34,7 @@ internal sealed class ModManagerPart : IKeelPart
 
     private static void Options(IOptionsRows rows)
     {
-        rows.Check("Use Keel's Mods menu", UsePage.Value, on => UsePage.Value = on,
+        rows.Check("Use Keel's mod manager", UsePage.Value, on => UsePage.Value = on,
             "Search, filters, what each mod needs, change notes and Workshop pages. Off: the game's own page. Applies when you open the Mods menu.");
         rows.Check("Load pictures and texts from Steam there", SteamInfo.Value, on => SteamInfo.Value = on,
             "Only while the Mods menu is open, from Steam's public Workshop pages. Off: only what the mods' folders say.");

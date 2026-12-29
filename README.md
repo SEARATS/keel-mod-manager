@@ -7,7 +7,7 @@
 | **Questions** | [R.A.T.S. Discord](https://discord.gg/CzuHd4f8Yf): help, bug reports, ideas; the first place to ask |
 | **Get it** | comes with Keel, nothing to install; it does not run without Keel |
 | **DLL** | `SeaPowerKeel.ModManager.dll`, one of [Keel's parts](https://github.com/SEARATS/sp-rats-keel/blob/main/docs/keel-parts.md) |
-| **Switch it off** | *Normal menu* on the page, or Options > Keel, *Use Keel's Mods menu* |
+| **Switch it off** | *Normal menu* on the page, or Options > Keel, *Use Keel's mod manager* |
 | **Source** | R.A.T.S. Source License, see [LICENSE](LICENSE) |
 
 ## What it does

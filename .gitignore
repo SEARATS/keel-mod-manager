@@ -1,0 +1,9 @@
+bin/
+obj/
+*.user
+.vs/
+.claude/
+
+# test plans, records and test shots stay local
+docs/test-*
+**/test-shots*/

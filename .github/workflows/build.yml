@@ -1,0 +1,29 @@
+name: Build and tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build and run the unit tests
+        shell: pwsh
+        run: ./tools/run-tests.ps1
+      - name: Check the code style
+        shell: pwsh
+        run: ./tools/style-check.ps1

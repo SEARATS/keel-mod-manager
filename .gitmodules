@@ -1,0 +1,3 @@
+[submodule "external/keel-contract"]
+	path = external/keel-contract
+	url = https://github.com/SEARATS/keel-contract.git

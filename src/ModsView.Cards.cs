@@ -63,14 +63,15 @@ internal sealed partial class ModsView
     {
         StackPanel text = ModsLook.Stack();
         Part(text, "Circular requirements cannot be sorted", plan.Cycles.Select(m => m.Name));
-        if (plan.MoveUp.Count > 0)
-            Part(text, "Proposed order", plan.Order.Select((m, i) => $"{i + 1}. {m.Name}"));
         Part(text, "Switch on", plan.TurnOn.Select(t => $"{t.mod.Name}, needed by {t.neededBy.Name}"));
         Part(text, "Move up", plan.MoveUp.Select(m => $"{m.mod.Name}, from place {data.Mods.IndexOf(m.mod) + 1} to {plan.Order.IndexOf(m.mod) + 1}, {(m.needed ? "needed by" : "loads before")} {m.other.Name}"));
         Part(text, "Get from the Steam Workshop and switch on", Needed(plan.Downloads));
         Part(text, "Not installed, and the mod does not name a Workshop page", Needed(plan.Missing.Where(i => !i.CanGet)));
         Part(text, "Look at these: both bring the same files, and after the move the other one's are used", Reversed(plan).Select(s =>
             $"{s.Upper.Name} and {s.Lower.Name}, {s.Count} file{(s.Count == 1 ? "" : "s")} such as {s.Example}"));
+        // Below the rest: a long list would push what is subscribed and switched on out of sight.
+        if (plan.MoveUp.Count > 0)
+            Part(text, "The whole list afterwards", plan.Order.Select((m, i) => $"{i + 1}. {m.Name}"));
         if (plan.ChangesNothing)
         {
             if (plan.Missing.Count == 0 && plan.Cycles.Count == 0)

@@ -32,6 +32,8 @@ internal interface IModsGame
     bool SyncReady { get; }
     /// <summary>Subscribes to a needed mod and downloads it (<see cref="IWorkshop.Download"/> says how far it is); then it is on in the list.</summary>
     void Get(Issue issue);
+    /// <summary>The folder the game reads local mods from.</summary>
+    string LocalMods { get; }
     /// <summary>Opens a folder, a file or a web page.</summary>
     void Open(string target);
     /// <summary>Switches Keel's page off, here and from now on.</summary>

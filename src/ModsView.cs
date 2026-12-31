@@ -11,8 +11,8 @@ namespace SeaPowerKeel.ModManager;
 /// </summary>
 internal sealed partial class ModsView
 {
-    // Grip, tick, picture, name, state, needs, version, updated, size, open.
-    private static readonly string[] ListColumns = { "20", "30", "64", "5*", "4*", "4*", "80", "90", "80", "40" };
+    // Grip, tick, picture, name, state, needs, version, updated, size, folder, open.
+    private static readonly string[] ListColumns = { "20", "30", "64", "5*", "4*", "4*", "80", "90", "80", "84", "40" };
 
     private readonly IModsGame game;
     private readonly ModsData data;
@@ -141,7 +141,7 @@ internal sealed partial class ModsView
         if (change.AmbiguousFolder != null)
         {
             ShowCard($"LOAD PROFILE {profile}", ModsLook.Text(
-                $"Two installed mods have the folder name '{change.AmbiguousFolder}'. The game could switch the wrong one on or off. The list is unchanged. Set the ticks and order by hand.",
+                $"Two mods have the folder name '{change.AmbiguousFolder}', now or when the profile was saved. The game could switch the wrong one on or off. The list is unchanged. Set the ticks and order by hand.",
                 look.Normal, 15, wrap: true), ("OK", null));
         }
         else if (change.ChangesNothing)
@@ -226,7 +226,7 @@ internal sealed partial class ModsView
     {
         Grid titles = ModsLook.Columns(ListColumns);
         titles.Margin = new Thickness(30, 6, 30, 6);       // in line with the rows: their list's margin and their own frame
-        string[] names = { "", "", "", "Mod", "State", "Needs", "Version", "Updated", "Size", "" };
+        string[] names = { "", "", "", "Mod", "State", "Needs", "Version", "Updated", "Size", "", "" };
         for (int i = 0; i < names.Length; i++)
             ModsLook.Put(titles, i, ModsLook.Text(names[i], look.Dim, 13));
         return titles;
@@ -276,9 +276,10 @@ internal sealed partial class ModsView
         ModsLook.Put(line, 6, ModsLook.Text(mod.Version, look.Normal));
         ModsLook.Put(line, 7, ModsLook.Text(mod.Updated is { } day ? ChangeNote.DayText(day) : "", look.Normal));
         ModsLook.Put(line, 8, ModsLook.Text(SizeOf(mod), look.Normal));
+        ModsLook.Put(line, 9, ModsLook.Button("Folder", () => game.Open(mod.Folder), "Opens the folder of this mod"));
         Button more = ModsLook.Button(isOpen ? "-" : "+", () => Toggle(mod), isOpen ? "Close" : "Pictures, change notes, Workshop page, what it needs");
         more.Margin = new Thickness(0);
-        ModsLook.Put(line, 9, more);
+        ModsLook.Put(line, 10, more);
         line.MouseLeftButtonUp += (_, _) => Toggle(mod);
         StackPanel all = ModsLook.Stack(line);
         if (isOpen)
@@ -349,11 +350,15 @@ internal sealed partial class ModsView
     {
         bottom.Children.Clear();
         bottom.Margin = new Thickness(24, 10, 24, 14);
-        ModsLook.Put(bottom, 0, ModsLook.Side(
+        StackPanel left = ModsLook.Side(
             ModsLook.Button("Back", () => game.Do(GameAction.Back)),
             ModsLook.Button("Create Mod", () => game.Do(GameAction.CreateMod)),
             ModsLook.Button("Modding Tools", () => game.Do(GameAction.ModdingTools)),
-            ModsLook.Button("Normal menu", AskGameMenu, "Shows the game's own Mods menu instead of this page")));
+            ModsLook.Button("Normal menu", AskGameMenu, "Shows the game's own Mods menu instead of this page"),
+            ModsLook.Button("Mods folder", () => game.Open(game.LocalMods), "Opens the folder for local mods, the ones not from the Workshop"));
+        if (data.Mods.Find(m => m.SteamId != 0) is { } fromSteam)
+            left.Children.Add(ModsLook.Button("Workshop folder", () => game.Open(System.IO.Path.GetDirectoryName(fromSteam.Folder)), "Opens the folder Steam puts Workshop mods into"));
+        ModsLook.Put(bottom, 0, left);
         if ((said ?? data.SteamProblem) is { } line)
             ModsLook.Put(bottom, 1, ModsLook.Text(line, said != null ? look.Good : look.Dim, 14)).Margin = new Thickness(12, 0, 12, 0);
         StackPanel right = ModsLook.Side();

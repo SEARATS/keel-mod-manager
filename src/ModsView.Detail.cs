@@ -30,7 +30,6 @@ internal sealed partial class ModsView
         StackPanel actions = ModsLook.Side();
         if (mod.SteamId != 0)
             actions.Children.Add(ModsLook.Button("Open in Steam", () => game.Open(SteamPage(mod.SteamId))));
-        actions.Children.Add(ModsLook.Button("Open folder", () => game.Open(mod.Folder)));
         actions.Children.Add(ModsLook.Button("Top", () => MoveTo(mod, _ => 0), "To the top of the list"));
         actions.Children.Add(ModsLook.Button("Up", () => MoveTo(mod, _ => place - 1)));
         actions.Children.Add(ModsLook.Button("Down", () => MoveTo(mod, _ => place + 1)));

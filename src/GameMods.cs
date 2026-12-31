@@ -248,6 +248,8 @@ internal sealed class GameMods : IModsGame, IDisposable
 
     public bool SyncReady => Get(menu, "SyncEnabled") is true;
 
+    public string LocalMods => Path.GetFullPath(Application.streamingAssetsPath);
+
     public void Open(string target) => Application.OpenURL(target);
 
     public void UseGameMenu() => switchOff();

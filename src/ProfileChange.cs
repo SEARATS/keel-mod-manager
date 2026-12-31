@@ -18,7 +18,7 @@ internal sealed class ProfileChange
     /// <summary>Mods that are on before and after stand in another order.</summary>
     public bool OtherOrder;
 
-    /// <summary>The game cannot reliably apply a folder name shared by two installed mods.</summary>
+    /// <summary>A folder name the game could apply to the wrong mod: two installed mods have it, or two lines of the profile end at one mod.</summary>
     public string AmbiguousFolder;
 
     public bool ChangesNothing => AmbiguousFolder == null && SwitchOn.Count + SwitchOff.Count + Unknown.Count + NotInstalled.Count == 0 && !OtherOrder;
@@ -26,7 +26,7 @@ internal sealed class ProfileChange
     public static ProfileChange Of(IList<(string Dir, bool On, ulong Id)> profile, IList<ModEntry> mods)
     {
         var change = new ProfileChange();
-        var known = new HashSet<ModEntry>();
+        var known = new Dictionary<ModEntry, bool>();
         var stay = new List<ModEntry>();
         foreach ((string dir, bool on, ulong id) in profile)
         {
@@ -48,14 +48,21 @@ internal sealed class ProfileChange
                     change.NotInstalled.Add((dir, id));
                 continue;
             }
-            if (!known.Add(mod))
-                continue;
+            if (known.TryGetValue(mod, out bool before))
+            {
+                // The second line was a mod that is gone since: the game gives its tick to this one.
+                if (before == on)
+                    continue;
+                change.AmbiguousFolder = Path.GetFileName(mod.Folder);
+                return change;
+            }
+            known[mod] = on;
             if (on && mod.On)
                 stay.Add(mod);
             else if (on != mod.On)
                 (on ? change.SwitchOn : change.SwitchOff).Add(mod);
         }
-        change.Unknown.AddRange(mods.Where(m => m.On && !known.Contains(m)));
+        change.Unknown.AddRange(mods.Where(m => m.On && !known.ContainsKey(m)));
         change.OtherOrder = !stay.SequenceEqual(mods.Where(stay.Contains));
         return change;
     }

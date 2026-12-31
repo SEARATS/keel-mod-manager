@@ -57,6 +57,18 @@ public class ProfileChangeTests
         Assert.False(change.ChangesNothing);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_line_of_a_local_mod_that_is_gone_does_not_change_the_Workshop_item(bool localFirst)
+    {
+        var lines = new[] { Line(42, true), Line(0, false, "42") };
+        ProfileChange change = ProfileChange.Of(localFirst ? lines.Reverse().ToArray() : lines, new[] { Mod(42, true) });
+
+        Assert.Equal("42", change.AmbiguousFolder);
+        Assert.False(change.ChangesNothing);
+    }
+
     [Fact]
     public void The_item_id_alone_is_unambiguous_even_if_a_local_folder_has_that_name()
     {
